@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equityworld Futures - Member of Jakarta Futures Exchange</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #004e89;
+            --accent-color: #f77f00;
+            --dark-bg: #1a1a2e;
+            --light-bg: #f8f9fa;
+            --text-dark: #2d3436;
+            --text-light: #ffffff;
+            --gradient-1: linear-gradient(135deg, #ff6b35 0%, #f77f00 100%);
+            --gradient-2: linear-gradient(135deg, #004e89 0%, #1a659e 100%);
+            --gradient-3: linear-gradient(135deg, #ff6b35 0%, #004e89 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scroll Progress Bar */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: var(--gradient-1);
+            z-index: 9998;
+            transition: width 0.1s;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        nav.scrolled {
+            padding: 0.5rem 0;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-1);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .mobile-menu span {
+            width: 25px;
+            height: 3px;
+            background: var(--primary-color);
+            transition: all 0.3s;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            background: var(--gradient-3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding-top: 80px;
+        }
+
+        .hero-content {
+            text-align: center;
+            color: white;
+            z-index: 2;
+            padding: 2rem;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: white;
+            color: var(--primary-color);
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Floating Shapes */
+        .floating-shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape-1 {
+            top: 10%;
+            left: 10%;
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            top: 60%;
+            right: 10%;
+            width: 150px;
+            height: 150px;
+            background: white;
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            animation-delay: 2s;
+        }
+
+        .shape-3 {
+            bottom: 10%;
+            left: 20%;
+            width: 80px;
+            height: 80px;
+            background: white;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Stats Section */
+        .stats {
+            background: var(--light-bg);
+            padding: 4rem 2rem;
+        }
+
+        .stats-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-dark);
+            font-size: 1.1rem;
+        }
+
+        /* Section Styles */
+        section {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        section p {
+            text-align: center;
+            color: #666;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        /* Why Choose Us */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        /* Legal Structure Section */
+        .legal-structure {
+            background: var(--light-bg);
+        }
+
+        .legal-image-container {
+            max-width: 900px;
+            margin: 0 auto 3rem;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .legal-image-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .legal-explanation {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .legal-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .legal-card h4 {
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .legal-card p {
+            text-align: left;
+            font-size: 0.95rem;
+            color: #666;
+            margin: 0;
+        }
+
+        /* Example Section */
+        .example-section {
+            background: white;
+        }
+
+        .example-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 3rem;
+        }
+
+        .chart-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .example-details {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .example-details h3 {
+            color: var(--secondary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .calculation-box {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .calculation-box h4 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .calculation-step {
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .highlight {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .profit-highlight {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .scenario-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+
+        .scenario-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .scenario-card h5 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .scenario-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .scenario-card li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .scenario-card li:last-child {
+            border-bottom: none;
+        }
+
+        /* Table Section */
+        .table-section {
+            background: var(--light-bg);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            /* Improved table container for better mobile display */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            /* Removed min-width for single column table */
+        }
+
+        thead {
+            background: var(--gradient-2);
+            color: white;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            /* Better padding for mobile */
+            font-size: 1rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            /* Better text wrapping */
+            word-wrap: break-word;
+        }
+
+        /* Added specific styling for first column */
+        td:first-child {
+            font-weight: 600;
+            color: var(--secondary-color);
+            min-width: 180px;
+        }
+
+        tbody tr {
+            transition: all 0.3s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+            transform: scale(1.01);
+        }
+
+        /* Address Section */
+        .address-section {
+            background: white;
+        }
+
+        .address-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .address-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .address-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .address-card h3 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .address-card p {
+            text-align: left;
+            margin: 0.5rem 0;
+            color: #666;
+        }
+
+        .address-card strong {
+            color: var(--text-dark);
+        }
+
+        /* FAQ Section */
+        .faq-section {
+            background: var(--light-bg);
+        }
+
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: white;
+            margin-bottom: 1rem;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .faq-question {
+            padding: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .faq-question:hover {
+            background: #f8f9fa;
+        }
+
+        .faq-question h4 {
+            color: var(--secondary-color);
+            margin: 0;
+        }
+
+        .faq-icon {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            transition: transform 0.3s;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            padding: 0 1.5rem;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+            padding: 0 1.5rem 1.5rem;
+        }
+
+        .faq-answer p {
+            text-align: left;
+            margin: 0;
+            color: #666;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-bg);
+            color: white;
+            padding: 3rem 2rem 1rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                padding: 2rem;
+                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .mobile-menu {
+                display: flex;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            section h2 {
+                font-size: 2rem;
+            }
+
+            .stats-container,
+            .features-grid,
+            .address-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Improved mobile table display */
+            .table-container {
+                padding: 1rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            /* Better mobile spacing for sections */
+            section {
+                padding: 3rem 1rem;
+            }
+
+            .chart-container,
+            .legal-image-container {
+                padding: 1rem;
+            }
+
+            .calculation-box {
+                padding: 1rem;
+            }
+
+            .calculation-step {
+                font-size: 0.85rem;
+                padding: 0.6rem;
+            }
+        }
+
+        /* Added tablet breakpoint for better laptop/tablet display */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .nav-container {
+                padding: 1rem 1.5rem;
+            }
+
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .stats-container,
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .address-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            section {
+                padding: 4rem 2rem;
+            }
+        }
+
+        /* Added large screen optimization */
+        @media (min-width: 1400px) {
+            .nav-container,
+            section {
+                max-width: 1400px;
+            }
+
+            .hero h1 {
+                font-size: 4rem;
+            }
+
+            .stats-container {
+                gap: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Scroll Progress Bar -->
+    <div class="scroll-progress"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">EQUITYWORLD FUTURES</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#why-us">Mengapa Kami</a></li>
+                <li><a href="#legal">Legalitas</a></li>
+                <li><a href="#example">Contoh</a></li>
+                <li><a href="#specs">Spesifikasi</a></li>
+                <li><a href="#address">Alamat</a></li>
+                <li><a href="#faq">FAQ</a></li>
+            </ul>
+            <div class="mobile-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+        <div class="hero-content">
+            <h1>EQUITYWORLD FUTURES</h1>
+            <p>Member of Jakarta Futures Exchange</p>
+            <p>Member of Indonesian Derivatives Clearing House</p>
+            <a href="#legal" class="cta-button">Pelajari Lebih Lanjut</a>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-number" data-target="15">0</div>
+                <div class="stat-label">Tahun Pengalaman</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="10000">0</div>
+                <div class="stat-label">Nasabah Aktif</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="7">0</div>
+                <div class="stat-label">Kantor Cabang</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section id="why-us">
+        <h2>Mengapa Memilih Kami</h2>
+        <p>Keunggulan yang membuat kami menjadi pilihan terbaik untuk trading futures Anda</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🏛️</div>
+                <h3>Legalitas Terjamin</h3>
+                <p>Terdaftar dan diawasi oleh BAPPEBTI, OJK, dan Bank Indonesia</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Keamanan Dana</h3>
+                <p>Dana nasabah tersimpan aman di Segregated Account yang terpisah</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Platform Canggih</h3>
+                <p>Teknologi trading terkini dengan eksekusi cepat dan akurat</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👨‍🏫</div>
+                <h3>Edukasi Gratis</h3>
+                <p>Pelatihan dan seminar trading untuk meningkatkan skill Anda</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💼</div>
+                <h3>Spread Kompetitif</h3>
+                <p>Biaya trading yang transparan dan kompetitif</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Support 24/5</h3>
+                <p>Tim customer service siap membantu Anda kapan saja</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Legal Structure Section -->
+    <section id="legal" class="legal-structure">
+        <h2>Struktur Legalitas</h2>
+        <p>Struktur pengawasan dan regulasi yang menjamin keamanan transaksi Anda</p>
+        
+        <div class="legal-image-container">
+            <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Struktur%20Legalitas%20Rofi-7sEWtLHbsBQ5I2P6LuWAi7yNLGvtrC.png" alt="Struktur Legalitas Equityworld Futures">
+        </div>
+
+        <div class="legal-explanation">
+            <div class="legal-card">
+                <h4>Pengawasan Pemerintah</h4>
+                <p>Equityworld Futures berada di bawah pengawasan langsung Kementerian Perdagangan, OJK (Otoritas Jasa Keuangan), dan Bank Indonesia untuk memastikan operasional yang sesuai regulasi.</p>
+            </div>
+            <div class="legal-card">
+                <h4>BAPPEBTI</h4>
+                <p>Terdaftar di Badan Pengawas Perdagangan Berjangka Komoditi (BAPPEBTI) dengan UU No.10/2011 Pasal 3, menjamin legalitas penuh sebagai perusahaan pialang berjangka.</p>
+            </div>
+            <div class="legal-card">
+                <h4>JFX (Jakarta Futures Exchange)</h4>
+                <p>Sebagai anggota resmi Bursa Berjangka Jakarta (JFX) sesuai UU No.10/2011 Pasal 10, memastikan akses ke pasar futures yang terregulasi.</p>
+            </div>
+            <div class="legal-card">
+                <h4>Segregated Account</h4>
+                <p>Dana nasabah disimpan terpisah dari dana perusahaan di rekening khusus (Segregated Account) yang dikelola oleh bank-bank terpercaya (BNI, Mandiri, BCA, Cimb Niaga).</p>
+            </div>
+            <div class="legal-card">
+                <h4>Kliring Berjangka Indonesia</h4>
+                <p>Sebagai lembaga penjamin dana transaksi dengan UU No.10/2011 Pasal 24, memastikan kerahasiaan dan keamanan dana transaksi nasabah.</p>
+            </div>
+            <div class="legal-card">
+                <h4>Audit Berkala</h4>
+                <p>Dana transaksi nasabah di-audit secara berkala oleh lembaga independen untuk memastikan transparansi dan akuntabilitas pengelolaan dana.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Example Section -->
+    <section id="example" class="example-section">
+        <h2>Contoh 3: Transaksi XULF Overnight</h2>
+        <p>Ilustrasi perhitungan profit/loss pada transaksi overnight dengan contoh nyata</p>
+        
+        <div class="example-container">
+            <!-- Added chart image -->
+            <div class="chart-container">
+                <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Image%201%20Okt%202025%2C%2009.20.17-2c20oPapxXwpCXdSE04QsBZwP7K8f7.png" alt="Chart Transaksi XULF Overnight">
+            </div>
+
+            <!-- Enhanced example details with better structure -->
+            <div class="example-details">
+                <h3>Skenario Trading</h3>
+                <p style="text-align: left; margin-bottom: 1.5rem;">
+                    Seorang nasabah memprediksi tren harga emas Loco London akan mengalami penguatan, 
+                    kemudian ia mengambil posisi beli XULF pada level US $2170.25/troy ounce sebanyak 3 lot. 
+                    Pada hari itu juga ia melikuidasi kontrak XULF tersebut ketika harga berada pada posisi 
+                    US $2175.40/troy ounce sebanyak 1 lot.
+                </p>
+                <p style="text-align: left; margin-bottom: 1.5rem;">
+                    Keesokan harinya ia melikuidasi seluruh posisi terbuka beli XULF yang tersisa 2 lot 
+                    ketika harga berada pada level US $2185.25/troy ounce.
+                </p>
+
+                <div class="calculation-box">
+                    <h4>Ilustrasi Perhitungan Contoh 3</h4>
+                    <p style="text-align: left; margin-bottom: 1rem;">
+                        Nasabah membeli kontrak XULF (<strong>Buy New</strong>) sebanyak 3 lot pada posisi di 2170.25 
+                        dan melikuidasinya (<strong>Sell Liquid</strong>) di harga 2175.40 (1 lot) pada hari itu 
+                        dan di 2185.25 (2 lot) keesokan harinya.
+                    </p>
+
+                    <div class="calculation-step">
+                        <strong>Hari ke-1:</strong><br>
+                        P/L = [US $(2175.40 - 2170.25) x 100 troy ounce x 1 lot] - [(US $30 + US $3.3) x 1 lot]<br>
+                        P/L = US $515 - US $33.3 = <span class="profit-highlight">US $481.7</span>
+                    </div>
+
+                    <div class="calculation-step">
+                        <strong>Hari ke-2:</strong><br>
+                        P/L = [US $(2185.25 - 2170.25) x 100 troy ounce x 2 lot] - [(US $30 + US $3.3) x 2 lot]<br>
+                        P/L = US $3000 - US $66.6 = <span class="profit-highlight">US $2933.4</span>
+                    </div>
+
+                    <div class="calculation-step" style="background: #e8f5e9;">
+                        <strong>Karena transaksi sebanyak 2 lot diselesaikan pada hari berikutnya di level 2185.25 
+                        maka dikenakan biaya <em>overnight</em> sebesar US $5 x 2 lot x 1 malam = US $10</strong><br><br>
+                        P/L = US $2933.4 - US $10 = <span class="profit-highlight">US $2923.4</span><br>
+                        Total perhitungannya adalah US $481.7 + US $2923.4 = <span class="profit-highlight" style="font-size: 1.4rem;">US $3405.1</span><br>
+                        Maka <em>net profit</em> yang diperoleh adalah sebesar <span class="profit-highlight" style="font-size: 1.4rem;">US $3405.1 (Floating Rate)</span>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 2rem;">Komponen Biaya Trading</h3>
+                <div class="scenario-grid">
+                    <div class="scenario-card">
+                        <h5>Biaya Komisi</h5>
+                        <ul>
+                            <li><strong>Komisi:</strong> US $30 per lot</li>
+                            <li><strong>PPN 11%:</strong> US $3.3 per lot</li>
+                            <li><strong>Total:</strong> US $33.3 per lot</li>
+                        </ul>
+                    </div>
+                    <div class="scenario-card">
+                        <h5>Biaya Overnight</h5>
+                        <ul>
+                            <li><strong>Biaya:</strong> US $5 per lot per malam</li>
+                            <li><strong>Berlaku:</strong> Posisi terbuka melewati hari</li>
+                            <li><strong>Contoh:</strong> 2 lot x 1 malam = US $10</li>
+                        </ul>
+                    </div>
+                    <div class="scenario-card">
+                        <h5>Perhitungan P/L</h5>
+                        <ul>
+                            <li><strong>Formula:</strong> (Harga Jual - Harga Beli) x 100 troy ounce x Lot</li>
+                            <li><strong>Dikurangi:</strong> Biaya komisi + PPN</li>
+                            <li><strong>Overnight:</strong> Dikurangi biaya overnight jika ada</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="calculation-box" style="margin-top: 2rem; background: #fff3cd; border-left-color: #ffc107;">
+                    <h4>Catatan Penting</h4>
+                    <ul style="text-align: left; padding-left: 1.5rem;">
+                        <li>Perhitungan di atas menggunakan <strong>Floating Rate</strong> yang dapat berubah sesuai kondisi pasar</li>
+                        <li>Biaya overnight dikenakan untuk setiap posisi yang dibawa melewati hari trading</li>
+                        <li>Semua biaya sudah termasuk PPN 11% sesuai regulasi yang berlaku</li>
+                        <li>Profit/Loss aktual dapat berbeda tergantung kondisi pasar saat eksekusi</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Table Section -->
+    <section id="specs" class="table-section">
+        <h2>Tabel Spesifikasi Kontrak</h2>
+        <p>Detail spesifikasi kontrak XULF (Gold Loco London)</p>
+        <div class="table-container">
+            <!-- Removed GU1010_BBJ and EU1010_BBJ columns, keeping only XULF -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>REMARKS</th>
+                        <th>XUL10 / XULF</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Ukuran Kontrak</td>
+                        <td>100 Troy Ounce</td>
+                    </tr>
+                    <tr>
+                        <td>Hari Trading</td>
+                        <td>Monday - Friday</td>
+                    </tr>
+                    <tr>
+                        <td>Jam Trading (Summer)</td>
+                        <td>06.00 - 03.30 WIB</td>
+                    </tr>
+                    <tr>
+                        <td>Jam Trading (Winter)</td>
+                        <td>06.00 - 04.30 WIB</td>
+                    </tr>
+                    <tr>
+                        <td>Margin Awal</td>
+                        <td>USD 1,000 / Lot</td>
+                    </tr>
+                    <tr>
+                        <td>Margin Maintenance</td>
+                        <td>USD 2,000 / Lot</td>
+                    </tr>
+                    <tr>
+                        <td>Initial Margin</td>
+                        <td>70% of Initial Margin</td>
+                    </tr>
+                    <tr>
+                        <td>Maintenance Margin</td>
+                        <td>30% of Initial Margin</td>
+                    </tr>
+                    <tr>
+                        <td>Komisi</td>
+                        <td>USD 15 / Lot / Side</td>
+                    </tr>
+                    <tr>
+                        <td>PPN</td>
+                        <td>11% of Facility Fee</td>
+                    </tr>
+                    <tr>
+                        <td>Biaya Overnight</td>
+                        <td>USD 5 / Lot / Night</td>
+                    </tr>
+                    <tr>
+                        <td>Metode Kuotasi</td>
+                        <td>Telequote / Last Trade</td>
+                    </tr>
+                    <tr>
+                        <td>Tick Size</td>
+                        <td>USD 0.40 / Troy Ounce / Side</td>
+                    </tr>
+                    <tr>
+                        <td>Nilai Tick</td>
+                        <td>USD 0.01 / Troy Ounce</td>
+                    </tr>
+                    <tr>
+                        <td>Limit Harga</td>
+                        <td>USD 6 - USD 20</td>
+                    </tr>
+                    <tr>
+                        <td>Penyelesaian</td>
+                        <td>Cash Settlement</td>
+                    </tr>
+                    <tr>
+                        <td>Dasar Perhitungan</td>
+                        <td>Based on Market</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Address Section -->
+    <section id="address" class="address-section">
+        <h2>Alamat Perusahaan</h2>
+        <p>Kantor pusat dan cabang kami tersebar di berbagai kota di Indonesia</p>
+        
+        <div class="address-grid">
+            <div class="address-card">
+                <h3>Kantor Pusat</h3>
+                <p><strong>Sahid Sudirman Center</strong></p>
+                <p>Lt. 9 Unit C,D,G,H & Lt. 21 Unit A</p>
+                <p>Jl. Jend Sudirman No. 86, Jakarta Pusat 10220</p>
+                <p><strong>Phone:</strong> (021) 27889280</p>
+                <p><strong>Fax:</strong> (021) 27889277</p>
+            </div>
+
+            <div class="address-card">
+                <h3>Kantor Cabang Jakarta</h3>
+                <p><strong>Gedung Cyber 2 Lt. 19</strong></p>
+                <p>Jl. HR. Rasuna Said Blok X-5 No. 13</p>
+                <p>Jakarta Selatan 12950</p>
+                <p><strong>Phone:</strong> (021) 2902 1661</p>
+                <p><strong>Fax:</strong> (021) 2902 1675</p>
+            </div>
+
+            <div class="address-card">
+                <h3>Kantor Cabang Semarang</h3>
+                <p><strong>Rukan Pemuda Mas Blok A Kav. 12-13</strong></p>
+                <p>Jl. Pemuda No. 150, Semarang 50132</p>
+                <p><strong>Phone:</strong> (024) 3520226</p>
+                <p><strong>Fax:</strong> (024) 3520227</p>
+            </div>
+
+            <div class="address-card">
+                <h3>Kantor Cabang Manado</h3>
+                <p><strong>Komp. Ruko Mega Mas Blok 1 D1 No. 24-25</strong></p>
+                <p>Jl. Piere Tendean, Manado 95111</p>
+                <p><strong>Phone:</strong> (0431) 879618</p>
+                <p><strong>Fax:</strong> (0431) 879610</p>
+            </div>
+
+            <div class="address-card">
+                <h3>Kantor Cabang Surabaya 1</h3>
+                <p><strong>Trillium Office & Residence, Lt.2&3</strong></p>
+                <p>Jl. Pemuda 108-116, Surabaya 60271 - Jawa Timur</p>
+                <p><strong>Phone:</strong> (031) 60003788</p>
+                <p><strong>Fax:</strong> (031) 60003688</p>
+            </div>
+
+            <div class="address-card">
+                <h3>Kantor Cabang Surabaya 2</h3>
+                <p><strong>Gedung Praxis Lt.5 Unit No.5P 33,35,36</strong></p>
+                <p>Jl. Sono Kembang 4-6, Surabaya 60271 - Jawa Timur</p>
+                <p><strong>Phone:</strong> (031) 99255088</p>
+                <p><strong>Fax:</strong> (031) 99255066</p>
+            </div>
+
+            <div class="address-card">
+                <h3>Kantor Cabang Cirebon</h3>
+                <p><strong>Perkantoran CSB Mall Yellow Ribbon 15-18</strong></p>
+                <p>Jl. DR. Cipto mangunkusumo, Cirebon 45131</p>
+                <p><strong>Phone:</strong> (0231) 8291700 (Hunting)</p>
+                <p><strong>Fax:</strong> (0231) 8291498</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="faq-section">
+        <h2>Frequently Asked Questions</h2>
+        <p>Pertanyaan yang sering diajukan seputar trading futures</p>
+        
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question">
+                    <h4>Apa itu trading futures?</h4>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Trading futures adalah perdagangan kontrak berjangka yang memungkinkan Anda untuk membeli atau menjual aset pada harga yang disepakati di masa depan. Ini memberikan kesempatan untuk mendapatkan profit dari pergerakan harga tanpa harus memiliki aset fisiknya.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <h4>Berapa modal minimal untuk memulai trading?</h4>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Modal minimal untuk memulai trading futures di Equityworld adalah USD 1,000 per lot untuk margin awal. Namun, kami merekomendasikan untuk memiliki dana lebih untuk manajemen risiko yang lebih baik.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <h4>Apakah dana saya aman?</h4>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Ya, dana Anda sangat aman. Kami menyimpan dana nasabah di Segregated Account yang terpisah dari dana perusahaan, diawasi oleh BAPPEBTI, dan di-audit secara berkala oleh lembaga independen.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <h4>Apa itu biaya overnight?</h4>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Biaya overnight adalah biaya yang dikenakan untuk posisi trading yang dibawa melewati hari trading (tidak ditutup pada hari yang sama). Biaya ini sebesar USD 5 per lot per malam.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <h4>Bagaimana cara membuka akun?</h4>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Anda dapat membuka akun dengan mengunjungi kantor kami atau menghubungi customer service kami. Siapkan dokumen identitas (KTP/SIM/Paspor), NPWP, dan buku tabungan untuk proses pembukaan akun.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <h4>Apakah ada pelatihan untuk pemula?</h4>
+                    <span class="faq-icon">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Ya, kami menyediakan pelatihan dan edukasi gratis untuk semua nasabah, baik pemula maupun yang sudah berpengalaman. Kami juga rutin mengadakan seminar dan workshop trading.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="#home">Home</a>
+                <a href="#why-us">Mengapa Kami</a>
+                <a href="#legal">Legalitas</a>
+                <a href="#example">Contoh</a>
+                <a href="#specs">Spesifikasi</a>
+                <a href="#address">Alamat</a>
+                <a href="#faq">FAQ</a>
+            </div>
+            <p>&copy; 2025 Equityworld Futures. All rights reserved.</p>
+            <p>Member of Jakarta Futures Exchange | Member of Indonesian Derivatives Clearing House</p>
+        </div>
+    </footer>
+
+    <script>
+        // Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelector('.loading-screen').classList.add('hidden');
+            }, 1000);
+        });
+
+        // Scroll Progress Bar
+        window.addEventListener('scroll', () => {
+            const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (window.scrollY / windowHeight) * 100;
+            document.querySelector('.scroll-progress').style.width = scrolled + '%';
+        });
+
+        // Mobile Menu Toggle
+        const mobileMenu = document.querySelector('.mobile-menu');
+        const navLinks = document.querySelector('.nav-links');
+
+        mobileMenu.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Smooth Scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 100) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Counter Animation
+        const counters = document.querySelectorAll('.stat-number');
+        const speed = 200;
+        let hasAnimated = false;
+
+        const animateCounters = () => {
+            if (hasAnimated) return;
+            
+            const statsSection = document.querySelector('.stats');
+            const statsSectionTop = statsSection.offsetTop;
+            const statsSectionHeight = statsSection.offsetHeight;
+            const scrollPosition = window.scrollY + window.innerHeight;
+
+            if (scrollPosition > statsSectionTop + statsSectionHeight / 2) {
+                hasAnimated = true;
+                counters.forEach(counter => {
+                    const target = +counter.getAttribute('data-target');
+                    const increment = target / speed;
+
+                    const updateCount = () => {
+                        const count = +counter.innerText;
+                        if (count < target) {
+                            counter.innerText = Math.ceil(count + increment);
+                            setTimeout(updateCount, 10);
+                        } else {
+                            counter.innerText = target.toLocaleString();
+                        }
+                    };
+                    updateCount();
+                });
+            }
+        };
+
+        window.addEventListener('scroll', animateCounters);
+
+        // Scroll Animation for Elements
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards and sections
+        document.querySelectorAll('.feature-card, .stat-card, .address-card, .faq-item, .legal-card, .scenario-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease-out';
+            observer.observe(el);
+        });
+
+        // FAQ Accordion
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const faqItem = question.parentElement;
+                const isActive = faqItem.classList.contains('active');
+                
+                // Close all FAQ items
+                document.querySelectorAll('.faq-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Open clicked item if it wasn't active
+                if (!isActive) {
+                    faqItem.classList.add('active');
+                }
+            });
+        });
+
+        // Parallax Effect for Hero
+        window.addEventListener('scroll', () => {
+            const scrolled = window.scrollY;
+            const hero = document.querySelector('.hero-content');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+                hero.style.opacity = 1 - (scrolled / 500);
+            }
+        });
+    </script>
+</body>
+</html>
